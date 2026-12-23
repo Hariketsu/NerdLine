@@ -1,0 +1,60 @@
+{
+  "name": "@hariketsu/nerdline",
+  "version": "0.1.0",
+  "description": "One calm, Gruvbox, zero-clutter statusline across AI coding harnesses (Antigravity CLI, Claude Code, pi).",
+  "author": "Hariketsu",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hariketsu/NerdLine.git"
+  },
+  "homepage": "https://github.com/Hariketsu/NerdLine#readme",
+  "bugs": {
+    "url": "https://github.com/Hariketsu/NerdLine/issues"
+  },
+  "keywords": [
+    "statusline",
+    "status-line",
+    "nerdline",
+    "gruvbox",
+    "antigravity",
+    "claude-code",
+    "pi-package"
+  ],
+  "bin": {
+    "nerdline": "dist/cli.mjs"
+  },
+  "exports": {
+    ".": "./dist/cli.mjs",
+    "./pi": "./dist/pi.mjs"
+  },
+  "pi": {
+    "extensions": [
+      "./dist/pi.mjs"
+    ]
+  },
+  "files": [
+    "dist",
+    "shims",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+  pull_request:
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        if: matrix.os == 'ubuntu-latest'
+        run: pnpm typecheck
+
+      - name: Build bundles
+        run: pnpm build
+
+      - name: Run full TypeScript tests
+        run: pnpm test
+
+      - name: Run bundle E2E tests
+        run: node --test tests/cli.bundle.test.mjs
+
+      - name: Upload built dist
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v7
+        with:
+          name: nerdline-dist
+          path: dist/
+          retention-days: 1
+
+  bundle-node20:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: nerdline-dist
+          path: dist/
+
+      - name: Run zero-dependency bundle E2E tests on Node 20
+        run: node --test tests/cli.bundle.test.mjs
